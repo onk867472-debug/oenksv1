@@ -1,1 +1,26 @@
+name: Project Setup Check
 
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate prompt markdown & check for obvious secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s awesome-llm-apps-github-prompt.md
+          grep -q "Awesome LLM Apps" awesome-llm-apps-github-prompt.md
+          if grep -rnE "(AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{36})" . --exclude-dir=.git; then
+            echo "Potential secret detected!"
+            exit 1
+          fi
